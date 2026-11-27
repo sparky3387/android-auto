@@ -223,7 +223,6 @@ async fn main() {
             sw_build: "1".to_string(),
             sw_version: "1.0".to_string(),
             native_media: false,
-            hide_clock: None,
         },
         custom_certificate: None,
     };
