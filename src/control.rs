@@ -451,6 +451,13 @@ impl ChannelHandlerTrait for ControlChannelHandler {
                     m2.set_headunit_manufacturer(config.unit.head_manufacturer.clone());
                     m2.set_headunit_model(config.unit.head_model.clone());
                     m2.set_left_hand_drive_vehicle(config.unit.left_hand);
+                    let mask = main
+                        .retrieve_video_configuration()
+                        .ui
+                        .session_configuration_mask();
+                    if mask != 0 {
+                        m2.set_session_configuration(mask);
+                    }
                     m2.set_sw_build(config.unit.sw_build.clone());
                     m2.set_sw_version(config.unit.sw_version.clone());
                     {

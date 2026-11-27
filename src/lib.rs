@@ -921,6 +921,27 @@ impl UiConfiguration {
             && self.theme == Wifi::ui_theme::Enum::AUTOMATIC
     }
 
+    /// The same set of elements as the bitmask Android Auto reads when the
+    /// head unit asked for a protocol version below 4.3.
+    ///
+    /// Below that version the element list is ignored outright, and the phone
+    /// takes the clock, phone signal and battery from
+    /// `ServiceDiscoveryResponse.session_configuration` instead. Sending both
+    /// costs nothing and means the setting works either way.
+    pub fn session_configuration_mask(&self) -> i32 {
+        let mut mask = 0;
+        for element in &self.head_unit_ui_elements {
+            mask |= match element {
+                Wifi::ui_element::Enum::CLOCK => 1,
+                Wifi::ui_element::Enum::PHONE_SIGNAL => 2,
+                Wifi::ui_element::Enum::BATTERY_LEVEL => 4,
+                // The remaining elements have no bit in the legacy mask.
+                _ => 0,
+            };
+        }
+        mask
+    }
+
     /// The protocol form of this configuration
     fn to_proto(&self) -> Wifi::UiConfig {
         let mut out = Wifi::UiConfig::new();
