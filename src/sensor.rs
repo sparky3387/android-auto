@@ -104,6 +104,14 @@ impl ChannelHandlerTrait for SensorChannelHandler {
                 sensor1
             });
         }
+        for f in &s.fuel_types {
+            sensor.fuel_types.push(::protobuf::EnumOrUnknown::new(*f));
+        }
+        for c in &s.ev_connector_types {
+            sensor
+                .ev_connector_types
+                .push(::protobuf::EnumOrUnknown::new(*c));
+        }
         chan.sensor_channel.0.replace(Box::new(sensor));
         chan.set_channel_id(chanid as u32);
         if !chan.is_initialized() {

@@ -121,9 +121,52 @@ message Sensor
     required SensorType.Enum type = 1;
 }
 
+message FuelType
+{
+    enum Enum
+    {
+        UNKNOWN = 0;
+        UNLEADED = 1;
+        LEADED = 2;
+        DIESEL_1 = 3;
+        DIESEL_2 = 4;
+        BIODIESEL = 5;
+        E85 = 6;
+        LPG = 7;
+        CNG = 8;
+        LNG = 9;
+        ELECTRIC = 10;
+        HYDROGEN = 11;
+        OTHER = 12;
+    }
+}
+
+message EvConnectorType
+{
+    enum Enum
+    {
+        UNKNOWN = 0;
+        J1772 = 1;
+        MENNEKES = 2;
+        CHADEMO = 3;
+        COMBO_1 = 4;
+        COMBO_2 = 5;
+        TESLA_ROADSTER = 6;
+        TESLA_HPWC = 7;
+        TESLA_SUPERCHARGER = 8;
+        GBT = 9;
+        GBT_DC = 10;
+        LECCS = 11;
+        NACS = 14;
+        OTHER = 101;
+    }
+}
+
 message SensorChannel
 {
     repeated Sensor sensors = 1;
+    repeated FuelType.Enum fuel_types = 3;
+    repeated EvConnectorType.Enum ev_connector_types = 4;
 }
 
 message SensorChannelMessage
