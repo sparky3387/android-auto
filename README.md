@@ -217,7 +217,7 @@ async fn main() {
             car_model: "My Car".to_string(),
             car_year: "2024".to_string(),
             car_serial: "000000".to_string(),
-            left_hand: true,
+            driver_position: android_auto::Wifi::driver_position::Enum::LEFT,
             head_manufacturer: "ACME".to_string(),
             head_model: "HU-1".to_string(),
             sw_build: "1".to_string(),
