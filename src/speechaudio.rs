@@ -8,7 +8,26 @@ use crate::{
 };
 
 /// The handler for speech audio for the android auto protocol
-pub struct SpeechAudioChannelHandler {}
+pub struct SpeechAudioChannelHandler {
+    /// The active session for the speech audio stream, required to
+    /// acknowledge media indications
+    session: std::sync::Mutex<Option<i32>>,
+}
+
+impl SpeechAudioChannelHandler {
+    /// construct a new self
+    pub fn new() -> Self {
+        Self {
+            session: std::sync::Mutex::new(None),
+        }
+    }
+}
+
+impl Default for SpeechAudioChannelHandler {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 impl ChannelHandlerTrait for SpeechAudioChannelHandler {
     fn build_channel<T: AndroidAutoMainTrait + ?Sized>(
@@ -74,7 +93,18 @@ impl ChannelHandlerTrait for SpeechAudioChannelHandler {
                 AvChannelMessage::MediaIndicationAck(_, _) => unimplemented!(),
                 AvChannelMessage::MediaIndication(_chan, _timestamp, data) => {
                     main.receive_output_audio(crate::AudioChannelType::Speech, data)
-                        .await
+                        .await;
+                    let session = *self.session.lock().unwrap();
+                    if let Some(session) = session {
+                        let mut m2 = Wifi::AVMediaAckIndication::new();
+                        m2.set_session(session);
+                        m2.set_value(1);
+                        stream
+                            .write_frame(
+                                AvChannelMessage::MediaIndicationAck(channel, m2).into(),
+                            )
+                            .await?;
+                    }
                 }
                 AvChannelMessage::SetupRequest(_chan, _m) => {
                     let mut m2 = Wifi::AVChannelSetupResponse::new();
@@ -95,11 +125,13 @@ impl ChannelHandlerTrait for SpeechAudioChannelHandler {
                         .await?;
                 }
                 AvChannelMessage::VideoIndicationResponse(_, _) => unimplemented!(),
-                AvChannelMessage::StartIndication(_, _) => {
+                AvChannelMessage::StartIndication(_, m) => {
+                    self.session.lock().unwrap().replace(m.session());
                     main.start_output_audio(crate::AudioChannelType::Speech)
                         .await;
                 }
                 AvChannelMessage::StopIndication(_, _) => {
+                    self.session.lock().unwrap().take();
                     main.stop_output_audio(crate::AudioChannelType::Speech)
                         .await;
                 }
