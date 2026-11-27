@@ -620,6 +620,7 @@ message ServiceDiscoveryResponse
     required string sw_build = 9;
     required string sw_version = 10;
     required bool can_play_native_media_during_vr = 11;
+    optional int32 session_configuration = 13;
 }
 
 message AudioFocusType
