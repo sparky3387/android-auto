@@ -840,8 +840,9 @@ pub struct HeadUnitInfo {
     pub car_year: String,
     /// The serial number of the vehicle
     pub car_serial: String,
-    /// True when the vehicle is a left hand drive, false when a right hand drive
-    pub left_hand: bool,
+    /// Which side of the vehicle the driver sits on. Android Auto uses this to
+    /// decide which of its left and right hand drive layouts to project.
+    pub driver_position: Wifi::driver_position::Enum,
     /// The manufacturer of the head unit
     pub head_manufacturer: String,
     /// The model of the head unit

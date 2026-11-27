@@ -453,7 +453,7 @@ impl ChannelHandlerTrait for ControlChannelHandler {
                     if let Some(hide) = config.unit.hide_clock {
                         m2.set_hide_clock(hide);
                     }
-                    m2.set_left_hand_drive_vehicle(config.unit.left_hand);
+                    m2.set_driver_position(config.unit.driver_position);
                     m2.set_sw_build(config.unit.sw_build.clone());
                     m2.set_sw_version(config.unit.sw_version.clone());
                     {

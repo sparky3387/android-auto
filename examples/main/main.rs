@@ -999,7 +999,7 @@ impl AndroidAutoContainer {
                         car_model: "Example".to_string(),
                         car_year: "1943".to_string(),
                         car_serial: "42".to_string(),
-                        left_hand: false,
+                        driver_position: android_auto::Wifi::driver_position::Enum::RIGHT,
                         head_manufacturer: "Example".to_string(),
                         head_model: "Example".to_string(),
                         sw_build: "37".to_string(),

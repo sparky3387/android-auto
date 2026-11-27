@@ -508,6 +508,17 @@ message ChannelDescriptor
     optional WifiChannel wifi_channel=16;
 }
 
+message DriverPosition
+{
+    enum Enum
+    {
+        LEFT = 0;
+        RIGHT = 1;
+        CENTER = 2;
+        UNKNOWN = 3;
+    }
+}
+
 message ServiceDiscoveryResponse
 {
     repeated ChannelDescriptor channels = 1;
@@ -515,7 +526,7 @@ message ServiceDiscoveryResponse
     required string car_model = 3;
     required string car_year = 4;
     required string car_serial = 5;
-    required bool left_hand_drive_vehicle = 6;
+    required DriverPosition.Enum driver_position = 6;
     required string headunit_manufacturer = 7;
     required string headunit_model = 8;
     required string sw_build = 9;
