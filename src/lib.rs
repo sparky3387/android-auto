@@ -808,6 +808,12 @@ struct AndroidAutoRawBluetoothMessage {
 pub struct SensorInformation {
     /// The sensor types supported
     pub sensors: HashSet<Wifi::sensor_type::Enum>,
+    /// What the vehicle runs on. Android Auto passes this to navigation apps,
+    /// which use it to decide whether to route via fuel or charging stops.
+    pub fuel_types: Vec<Wifi::fuel_type::Enum>,
+    /// The charging connectors the vehicle can use, for an electric one. Only
+    /// meaningful alongside `FuelType::ELECTRIC`.
+    pub ev_connector_types: Vec<Wifi::ev_connector_type::Enum>,
 }
 
 /// The wireless network information to relay to the compatible android auto device

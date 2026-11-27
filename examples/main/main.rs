@@ -672,7 +672,11 @@ impl AndroidAuto {
                 margin_height: 0,
                 ui: Default::default(),
             },
-            sensors: android_auto::SensorInformation { sensors: s },
+            sensors: android_auto::SensorInformation {
+                sensors: s,
+                fuel_types: vec![android_auto::Wifi::fuel_type::Enum::UNLEADED],
+                ev_connector_types: Vec::new(),
+            },
             input_config: android_auto::InputConfiguration {
                 keycodes: vec![1, 2, 3, 4, 5],
                 touchscreen: Some((800, 480)),
