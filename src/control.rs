@@ -450,9 +450,6 @@ impl ChannelHandlerTrait for ControlChannelHandler {
                     m2.set_head_unit_name(config.unit.name.clone());
                     m2.set_headunit_manufacturer(config.unit.head_manufacturer.clone());
                     m2.set_headunit_model(config.unit.head_model.clone());
-                    if let Some(hide) = config.unit.hide_clock {
-                        m2.set_hide_clock(hide);
-                    }
                     m2.set_driver_position(config.unit.driver_position);
                     m2.set_sw_build(config.unit.sw_build.clone());
                     m2.set_sw_version(config.unit.sw_version.clone());

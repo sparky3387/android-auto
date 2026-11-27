@@ -397,6 +397,46 @@ message VideoFPS
     }
 }
 
+message DisplayInsets
+{
+    optional uint32 top = 1;
+    optional uint32 bottom = 2;
+    optional uint32 left = 3;
+    optional uint32 right = 4;
+}
+
+message UiTheme
+{
+    enum Enum
+    {
+        AUTOMATIC = 0;
+        LIGHT = 1;
+        DARK = 2;
+    }
+}
+
+message UiElement
+{
+    enum Enum
+    {
+        UNKNOWN = 0;
+        CLOCK = 1;
+        BATTERY_LEVEL = 2;
+        PHONE_SIGNAL = 3;
+        NATIVE_UI_AFFORDANCE = 4;
+        NAVIGATION_TURN_DATA_AVAILABLE = 5;
+    }
+}
+
+message UiConfig
+{
+    optional DisplayInsets margins = 1;
+    optional DisplayInsets content_insets = 2;
+    optional DisplayInsets stable_content_insets = 3;
+    optional UiTheme.Enum ui_theme = 4;
+    repeated UiElement.Enum head_unit_ui_elements = 5;
+}
+
 message VideoConfig
 {
     required VideoResolution.Enum video_resolution = 1;
@@ -405,6 +445,9 @@ message VideoConfig
     required uint32 margin_height = 4;
     required uint32 dpi = 5;
     optional uint32 additional_depth = 6;
+    optional uint32 pixel_aspect_ratio_e4 = 8;
+    optional uint32 real_dpi = 9;
+    optional UiConfig ui_config = 11;
 }
 
 message AVChannel
@@ -534,7 +577,6 @@ message ServiceDiscoveryResponse
     required string sw_build = 9;
     required string sw_version = 10;
     required bool can_play_native_media_during_vr = 11;
-    optional bool hide_clock = 12;
 }
 
 message AudioFocusType

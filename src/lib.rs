@@ -853,8 +853,6 @@ pub struct HeadUnitInfo {
     pub sw_version: String,
     /// Does the head unit support native media during vr
     pub native_media: bool,
-    /// Should the clock be hidden?
-    pub hide_clock: Option<bool>,
 }
 
 /// The required bluetooth information
@@ -862,6 +860,90 @@ pub struct HeadUnitInfo {
 pub struct BluetoothInformation {
     /// The mac address of the bluetooth adapter
     pub address: String,
+}
+
+/// A set of edge insets, in pixels, describing part of the display that
+/// Android Auto should treat differently from the rest.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct DisplayInsets {
+    /// Inset from the top edge
+    pub top: u32,
+    /// Inset from the bottom edge
+    pub bottom: u32,
+    /// Inset from the left edge
+    pub left: u32,
+    /// Inset from the right edge
+    pub right: u32,
+}
+
+impl DisplayInsets {
+    /// True when every edge is zero, which is the same as not sending the
+    /// insets at all.
+    pub fn is_zero(&self) -> bool {
+        *self == Self::default()
+    }
+
+    /// The protocol form of these insets
+    fn to_proto(self) -> Wifi::DisplayInsets {
+        let mut out = Wifi::DisplayInsets::new();
+        out.set_top(self.top);
+        out.set_bottom(self.bottom);
+        out.set_left(self.left);
+        out.set_right(self.right);
+        out
+    }
+}
+
+/// How the head unit wants Android Auto to lay its user interface out within
+/// the video stream, and which pieces of that interface the head unit draws
+/// for itself.
+#[derive(Clone, Debug, Default)]
+pub struct UiConfiguration {
+    /// Areas of the stream Android Auto must not draw in at all, for a display
+    /// whose edges are obscured or rounded
+    pub margins: DisplayInsets,
+    /// Areas Android Auto may draw in but should keep important content out
+    /// of, for chrome the head unit overlays on top of the stream
+    pub content_insets: DisplayInsets,
+    /// Which parts of its status bar Android Auto should leave to the head
+    /// unit, because the surrounding interface already shows them
+    pub head_unit_ui_elements: Vec<Wifi::ui_element::Enum>,
+    /// Light or dark, or left to Android Auto to decide
+    pub theme: Wifi::ui_theme::Enum,
+}
+
+impl UiConfiguration {
+    /// True when this configuration asks for nothing, in which case it is
+    /// left out of the video configuration entirely.
+    pub fn is_empty(&self) -> bool {
+        self.margins.is_zero()
+            && self.content_insets.is_zero()
+            && self.head_unit_ui_elements.is_empty()
+            && self.theme == Wifi::ui_theme::Enum::AUTOMATIC
+    }
+
+    /// The protocol form of this configuration
+    fn to_proto(&self) -> Wifi::UiConfig {
+        let mut out = Wifi::UiConfig::new();
+        if !self.margins.is_zero() {
+            out.margins.0.replace(Box::new(self.margins.to_proto()));
+        }
+        if !self.content_insets.is_zero() {
+            let insets = self.content_insets.to_proto();
+            out.stable_content_insets
+                .0
+                .replace(Box::new(insets.clone()));
+            out.content_insets.0.replace(Box::new(insets));
+        }
+        for element in &self.head_unit_ui_elements {
+            out.head_unit_ui_elements
+                .push(::protobuf::EnumOrUnknown::new(*element));
+        }
+        if self.theme != Wifi::ui_theme::Enum::AUTOMATIC {
+            out.set_ui_theme(self.theme);
+        }
+        out
+    }
 }
 
 /// The configuration data for the video stream of android auto
@@ -873,6 +955,13 @@ pub struct VideoConfiguration {
     pub fps: Wifi::video_fps::Enum,
     /// The dots per inch of the display
     pub dpi: u16,
+    /// Total horizontal letterboxing, split evenly between the two sides, for
+    /// a display narrower than the resolution it reports
+    pub margin_width: u32,
+    /// Total vertical letterboxing, split evenly between top and bottom
+    pub margin_height: u32,
+    /// Layout and status bar arrangement within the stream
+    pub ui: UiConfiguration,
 }
 
 /// Provides basic configuration elements for setting up an android auto head unit
