@@ -95,7 +95,7 @@ impl ChannelHandlerTrait for MediaAudioChannelHandler {
                     main.receive_output_audio(crate::AudioChannelType::Media, data)
                         .await;
                     let session = *self.session.lock().unwrap();
-                    if let Some(session) = session {
+                    if let (Some(session), true) = (session, crate::acks_wanted(false)) {
                         let mut m2 = Wifi::AVMediaAckIndication::new();
                         m2.set_session(session);
                         m2.set_value(1);
