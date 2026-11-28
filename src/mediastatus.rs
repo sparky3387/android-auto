@@ -93,7 +93,17 @@ impl ChannelHandlerTrait for MediaStatusChannelHandler {
         if let Ok(msg2) = msg2 {
             match msg2 {
                 MediaStatusMessage::Metadata(_, m) => {
-                    log::info!("Metadata {:?}", m);
+                    // Named rather than dumped, because album_art is a whole
+                    // PNG and a head unit that logs to disk would write a
+                    // megabyte of it as text on every track change.
+                    log::info!(
+                        "Metadata {:?} by {:?} from {:?}, {}s, {} bytes of album art",
+                        m.track_name(),
+                        m.artist_name(),
+                        m.album_name(),
+                        m.track_length(),
+                        m.album_art().len()
+                    );
                 }
                 MediaStatusMessage::Playback(_, m) => {
                     log::info!("Playback {:?}", m);
