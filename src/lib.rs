@@ -673,10 +673,46 @@ pub use protobufmod::*;
 /// `session_configuration`. At 4.3 that configuration becomes the display
 /// policy input instead.
 ///
-/// 4.3 and no higher on purpose. 5.0 makes audio ackless and extends the
-/// start indications, and 6.0 changes the media options envelope; neither is
-/// handled here yet. The phone answers with its own maximum either way.
-const VERSION: (u16, u16) = (4, 3);
+/// 6.1 is what a current head unit asks for, and asking for it carries
+/// obligations. From 5.0 the phone stops wanting audio acknowledged and from
+/// 6.0 it stops wanting video acknowledged, so [`acks_wanted`] has to stay in
+/// step with whatever is negotiated here. The phone also answers with ping
+/// timings appended to the version response, which is why that response is no
+/// longer required to be exactly eight bytes long.
+const VERSION: (u16, u16) = (6, 1);
+
+/// The version the phone and the head unit settled on, packed major:minor.
+///
+/// Written once, when the version response arrives, and read from every
+/// channel that has to decide whether an acknowledgement is still wanted.
+static NEGOTIATED_VERSION: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+
+/// Record the version the phone agreed to.
+///
+/// The phone answers with its own maximum rather than with what it was asked
+/// for - a 6.2 phone says 6.2 even to a head unit that asked for 1.1 - so the
+/// version actually in force is the lower of the two.
+pub(crate) fn set_negotiated_version(major: u16, minor: u16) {
+    let effective = VERSION.min((major, minor));
+    let packed = (u32::from(effective.0) << 16) | u32::from(effective.1);
+    NEGOTIATED_VERSION.store(packed, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Whether the phone still wants media indications acknowledged on this channel.
+///
+/// The phone drops the acknowledgement handshake one channel class at a time:
+/// audio at 5.0, video at 6.0. Acknowledging past that point is not merely
+/// redundant - the frames are unsolicited as far as the phone is concerned.
+/// Nothing is known before the version response arrives, and the old behaviour
+/// is the safe assumption there, since the handshake predates the negotiation.
+pub(crate) fn acks_wanted(video: bool) -> bool {
+    let packed = NEGOTIATED_VERSION.load(std::sync::atomic::Ordering::Relaxed);
+    if packed == 0 {
+        return true;
+    }
+    let negotiated = ((packed >> 16) as u16, (packed & 0xffff) as u16);
+    negotiated < if video { (6, 0) } else { (5, 0) }
+}
 
 /// The types of messages that can be sent over the android auto link
 pub enum AndroidAutoMessage {

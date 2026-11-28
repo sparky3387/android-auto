@@ -20,6 +20,9 @@ pub enum AndroidAutoControlMessage {
         minor: u16,
         /// The status of the version compatibility, 0xffff indicates incompatibility
         status: u16,
+        /// Everything after the six fixed bytes. From 6.0 the phone appends a
+        /// [`Wifi::VersionResponseOptions`] here carrying its ping timings.
+        options: Vec<u8>,
     },
     /// A message containing ssl handshake data
     SslHandshake(Vec<u8>),
@@ -109,7 +112,7 @@ impl TryFrom<&AndroidAutoFrame> for AndroidAutoControlMessage {
                         }
                     }
                     Wifi::ControlMessage::VERSION_RESPONSE => {
-                        if value.data.len() == 8 {
+                        if value.data.len() >= 8 {
                             let major = u16::from_be_bytes([value.data[2], value.data[3]]);
                             let minor = u16::from_be_bytes([value.data[4], value.data[5]]);
                             let status = u16::from_be_bytes([value.data[6], value.data[7]]);
@@ -117,6 +120,7 @@ impl TryFrom<&AndroidAutoFrame> for AndroidAutoControlMessage {
                                 major,
                                 minor,
                                 status,
+                                options: value.data[8..].to_vec(),
                             })
                         } else {
                             Err("Invalid version response packet".to_string())
@@ -312,6 +316,7 @@ impl From<AndroidAutoControlMessage> for AndroidAutoFrame {
                 major: _,
                 minor: _,
                 status: _,
+                options: _,
             } => {
                 unimplemented!();
             }
@@ -498,12 +503,32 @@ impl ChannelHandlerTrait for ControlChannelHandler {
                     major,
                     minor,
                     status,
+                    options,
                 } => {
                     if status == 0xFFFF {
                         log::error!("Version mismatch");
                         return Err(super::FrameIoError::IncompatibleVersion(major, minor));
                     }
                     log::info!("Android auto client version: {}.{}", major, minor);
+                    crate::set_negotiated_version(major, minor);
+                    if !options.is_empty() {
+                        match Wifi::VersionResponseOptions::parse_from_bytes(&options) {
+                            Ok(o) => {
+                                if let Some(p) = o
+                                    .connection_configuration
+                                    .as_ref()
+                                    .and_then(|c| c.ping_configuration.as_ref())
+                                {
+                                    log::info!(
+                                        "The phone wants a ping every {}ms and gives up after {}ms",
+                                        p.interval_ms(),
+                                        p.timeout_ms()
+                                    );
+                                }
+                            }
+                            Err(e) => log::warn!("Unreadable version response options: {}", e),
+                        }
+                    }
                     stream.start_handshake().await?;
                 }
             }

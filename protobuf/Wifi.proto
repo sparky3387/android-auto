@@ -707,6 +707,25 @@ message PingRequest
     required int64 timestamp = 1;
 }
 
+/// How often the phone wants to be pinged, appended to the version response
+/// from 6.0 onwards.
+message PingConfiguration
+{
+    optional uint32 timeout_ms = 1;
+    optional uint32 interval_ms = 2;
+}
+
+message ConnectionConfiguration
+{
+    optional PingConfiguration ping_configuration = 1;
+}
+
+/// The protobuf that follows the six fixed bytes of a version response.
+message VersionResponseOptions
+{
+    optional ConnectionConfiguration connection_configuration = 1;
+}
+
 message PingResponse
 {
     required int64 timestamp = 1;

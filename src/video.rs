@@ -112,19 +112,21 @@ impl ChannelHandlerTrait for VideoChannelHandler {
                 AvChannelMessage::MediaIndicationAck(_, _) => unimplemented!(),
                 AvChannelMessage::MediaIndication(_chan, time, data) => {
                     main.receive_video(data, time).await;
-                    let mut m2 = Wifi::AVMediaAckIndication::new();
-                    {
-                        let inner = self.inner.lock().unwrap();
-                        m2.set_session(
-                            inner
-                                .session
-                                .ok_or(super::FrameSequenceError::VideoChannelNotOpen)?,
-                        );
+                    if crate::acks_wanted(true) {
+                        let mut m2 = Wifi::AVMediaAckIndication::new();
+                        {
+                            let inner = self.inner.lock().unwrap();
+                            m2.set_session(
+                                inner
+                                    .session
+                                    .ok_or(super::FrameSequenceError::VideoChannelNotOpen)?,
+                            );
+                        }
+                        m2.set_value(1);
+                        stream
+                            .write_frame(AvChannelMessage::MediaIndicationAck(channel, m2).into())
+                            .await?;
                     }
-                    m2.set_value(1);
-                    stream
-                        .write_frame(AvChannelMessage::MediaIndicationAck(channel, m2).into())
-                        .await?;
                 }
                 AvChannelMessage::SetupRequest(_chan, _m) => {
                     let mut m2 = Wifi::AVChannelSetupResponse::new();
