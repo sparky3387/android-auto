@@ -663,8 +663,20 @@ mod protobufmod {
 }
 pub use protobufmod::*;
 
-/// The android auto version supported
-const VERSION: (u16, u16) = (1, 1);
+/// The android auto version requested of the phone.
+///
+/// This is a feature gate, not a formality. The phone keeps the raw version
+/// the head unit asked for and selects its behaviour from it, so asking for
+/// 1.1 gets the oldest path there is: the UI configuration - margins, content
+/// insets, theme and the list of elements the head unit draws itself - is
+/// ignored, and the phone falls back to deriving what it can from
+/// `session_configuration`. At 4.3 that configuration becomes the display
+/// policy input instead.
+///
+/// 4.3 and no higher on purpose. 5.0 makes audio ackless and extends the
+/// start indications, and 6.0 changes the media options envelope; neither is
+/// handled here yet. The phone answers with its own maximum either way.
+const VERSION: (u16, u16) = (4, 3);
 
 /// The types of messages that can be sent over the android auto link
 pub enum AndroidAutoMessage {
