@@ -607,6 +607,22 @@ message DriverPosition
     }
 }
 
+// What the phone reads the car from on recent Android Auto. The same facts
+// used to be flat fields on ServiceDiscoveryResponse, all of which Google has
+// since marked deprecated; a head unit that only fills those in is one the
+// phone may not recognise at all.
+message HeadUnitInfo
+{
+    optional string make = 1;
+    optional string model = 2;
+    optional string year = 3;
+    optional string vehicle_id = 4;
+    optional string head_unit_make = 5;
+    optional string head_unit_model = 6;
+    optional string head_unit_software_build = 7;
+    optional string head_unit_software_version = 8;
+}
+
 message ServiceDiscoveryResponse
 {
     repeated ChannelDescriptor channels = 1;
@@ -621,6 +637,12 @@ message ServiceDiscoveryResponse
     required string sw_version = 10;
     required bool can_play_native_media_during_vr = 11;
     optional int32 session_configuration = 13;
+    // Fields 2 to 11 above are the legacy form of what these three carry, and
+    // the phone prefers these. Sending both costs nothing and keeps older
+    // versions working.
+    optional string display_name = 14;
+    optional bool probe_for_support = 15;
+    optional HeadUnitInfo headunit_info = 17;
 }
 
 message AudioFocusType
