@@ -893,6 +893,32 @@ impl DisplayInsets {
     }
 }
 
+/// The radius of each corner, in pixels, of the window a head unit draws the
+/// Android Auto stream into.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct WindowCornerRadii {
+    /// Radius of the top left corner
+    pub top_left: u32,
+    /// Radius of the top right corner
+    pub top_right: u32,
+    /// Radius of the bottom left corner
+    pub bottom_left: u32,
+    /// Radius of the bottom right corner
+    pub bottom_right: u32,
+}
+
+impl WindowCornerRadii {
+    /// The protocol form of these radii
+    fn to_proto(self) -> Wifi::DisplayCornerRadii {
+        let mut out = Wifi::DisplayCornerRadii::new();
+        out.set_top_left(self.top_left);
+        out.set_top_right(self.top_right);
+        out.set_bottom_left(self.bottom_left);
+        out.set_bottom_right(self.bottom_right);
+        out
+    }
+}
+
 /// How the head unit wants Android Auto to lay its user interface out within
 /// the video stream, and which pieces of that interface the head unit draws
 /// for itself.
@@ -909,6 +935,16 @@ pub struct UiConfiguration {
     pub head_unit_ui_elements: Vec<Wifi::ui_element::Enum>,
     /// Light or dark, or left to Android Auto to decide
     pub theme: Wifi::ui_theme::Enum,
+    /// The corners of the window the head unit draws the stream into, set
+    /// when the head unit frames that stream with chrome of its own rather
+    /// than giving Android Auto the whole display.
+    ///
+    /// Sending this at all, even with every radius zero, is also what decides
+    /// whether `ServiceDiscoveryResponse.driver_position` is believed.
+    /// Android Auto otherwise reserves the right to lay the screen out for a
+    /// right hand drive car whatever the head unit reported, and only one
+    /// that describes a blended interface is taken at its word.
+    pub blended_ui: Option<WindowCornerRadii>,
 }
 
 impl UiConfiguration {
@@ -919,6 +955,7 @@ impl UiConfiguration {
             && self.content_insets.is_zero()
             && self.head_unit_ui_elements.is_empty()
             && self.theme == Wifi::ui_theme::Enum::AUTOMATIC
+            && self.blended_ui.is_none()
     }
 
     /// The same set of elements as the bitmask Android Auto reads when the
@@ -961,6 +998,14 @@ impl UiConfiguration {
         }
         if self.theme != Wifi::ui_theme::Enum::AUTOMATIC {
             out.set_ui_theme(self.theme);
+        }
+        if let Some(radii) = self.blended_ui {
+            let mut blended = Wifi::BlendedUiConfig::new();
+            blended
+                .window_corner_radii
+                .0
+                .replace(Box::new(radii.to_proto()));
+            out.blended_ui_config.0.replace(Box::new(blended));
         }
         out
     }
