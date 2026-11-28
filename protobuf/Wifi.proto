@@ -471,6 +471,44 @@ message UiElement
     }
 }
 
+message DisplayRect
+{
+    optional uint32 top = 1;
+    optional uint32 bottom = 2;
+    optional uint32 left = 3;
+    optional uint32 right = 4;
+}
+
+message DisplayCornerRadii
+{
+    optional uint32 top_left = 1;
+    optional uint32 top_right = 2;
+    optional uint32 bottom_left = 3;
+    optional uint32 bottom_right = 4;
+}
+
+message NativeUiElementType
+{
+    enum Enum
+    {
+        UNKNOWN = 0;
+        RAIL = 1;
+        STATUS_BAR = 2;
+    }
+}
+
+message NativeUiElement
+{
+    optional DisplayRect position = 1;
+    optional NativeUiElementType.Enum element_type = 2;
+}
+
+message BlendedUiConfig
+{
+    optional DisplayCornerRadii window_corner_radii = 1;
+    repeated NativeUiElement native_ui_elements = 2;
+}
+
 message UiConfig
 {
     optional DisplayInsets margins = 1;
@@ -478,6 +516,7 @@ message UiConfig
     optional DisplayInsets stable_content_insets = 3;
     optional UiTheme.Enum ui_theme = 4;
     repeated UiElement.Enum head_unit_ui_elements = 5;
+    optional BlendedUiConfig blended_ui_config = 8;
 }
 
 message VideoConfig
