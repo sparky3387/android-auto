@@ -855,6 +855,12 @@ message MediaInfoChannelMessage
     }
 }
 
+// Both of the messages below are only ever received, and the phone sends them
+// with whatever it happens to know: a stream with no duration carries no
+// track_length, and recent Android Auto leaves the trailing unknown fields out
+// altogether. A proto2 required field that the sender omits fails the whole
+// parse, so a head unit that asked for this channel gets nothing it can read
+// rather than the part of the message it was sent.
 message MediaInfoChannelPlaybackData
 {
     enum PlaybackState
@@ -864,22 +870,22 @@ message MediaInfoChannelPlaybackData
         PLAY = 2;
         PAUSE = 3;
     }
-    required PlaybackState playback_state = 1;
-    required string media_source = 2;
-    required int32 track_progress = 3;
-    required int32 unknown1 = 4;
-    required int32 unknown2 = 5;
-    required int32 unknown3 = 6;
+    optional PlaybackState playback_state = 1;
+    optional string media_source = 2;
+    optional int32 track_progress = 3;
+    optional int32 unknown1 = 4;
+    optional int32 unknown2 = 5;
+    optional int32 unknown3 = 6;
 }
 
 message MediaInfoChannelMetadataData
 {
-   required string track_name = 1;
+   optional string track_name = 1;
    optional string artist_name = 2;
    optional string album_name = 3;
    optional bytes album_art = 4;
-   required int32 track_length = 6;
-   required int32 unknown1 = 7;
+   optional int32 track_length = 6;
+   optional int32 unknown1 = 7;
 }
 
 message BluetoothChannelMessage
