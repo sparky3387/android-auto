@@ -14,8 +14,8 @@ enum MediaStatusMessage {
     Playback(ChannelId, Wifi::MediaInfoChannelPlaybackData),
     /// The metadata containing information about the media currently playing
     Metadata(ChannelId, Wifi::MediaInfoChannelMetadataData),
-    /// The media status message was invalid for some reason
-    Invalid,
+    /// The media status message could not be read, with the reason why
+    Invalid(String),
 }
 
 impl From<MediaStatusMessage> for AndroidAutoFrame {
@@ -23,7 +23,7 @@ impl From<MediaStatusMessage> for AndroidAutoFrame {
         match value {
             MediaStatusMessage::Playback(_, _) => todo!(),
             MediaStatusMessage::Metadata(_, _) => todo!(),
-            MediaStatusMessage::Invalid => unimplemented!(),
+            MediaStatusMessage::Invalid(_) => unimplemented!(),
         }
     }
 }
@@ -38,17 +38,19 @@ impl TryFrom<&AndroidAutoFrame> for MediaStatusMessage {
         if let Some(sys) = Wifi::media_info_channel_message::Enum::from_i32(ty as i32) {
             match sys {
                 Wifi::media_info_channel_message::Enum::PLAYBACK => {
-                    let m = Wifi::MediaInfoChannelPlaybackData::parse_from_bytes(&value.data);
+                    // Past the two byte message type, which is framing rather
+                    // than part of the message, as on every other channel.
+                    let m = Wifi::MediaInfoChannelPlaybackData::parse_from_bytes(&value.data[2..]);
                     match m {
                         Ok(m) => Ok(Self::Playback(value.header.channel_id, m)),
-                        Err(_) => Ok(Self::Invalid),
+                        Err(e) => Ok(Self::Invalid(e.to_string())),
                     }
                 }
                 Wifi::media_info_channel_message::Enum::METADATA => {
-                    let m = Wifi::MediaInfoChannelMetadataData::parse_from_bytes(&value.data);
+                    let m = Wifi::MediaInfoChannelMetadataData::parse_from_bytes(&value.data[2..]);
                     match m {
                         Ok(m) => Ok(Self::Metadata(value.header.channel_id, m)),
-                        Err(_) => Ok(Self::Invalid),
+                        Err(e) => Ok(Self::Invalid(e.to_string())),
                     }
                 }
                 Wifi::media_info_channel_message::Enum::NONE => todo!(),
@@ -96,8 +98,8 @@ impl ChannelHandlerTrait for MediaStatusChannelHandler {
                 MediaStatusMessage::Playback(_, m) => {
                     log::info!("Playback {:?}", m);
                 }
-                MediaStatusMessage::Invalid => {
-                    log::error!("Received invalid media info frame");
+                MediaStatusMessage::Invalid(why) => {
+                    log::error!("Received invalid media info frame: {}", why);
                 }
             }
             return Ok(());
