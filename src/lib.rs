@@ -445,7 +445,7 @@ pub trait AndroidAutoMainTrait:
                             .as_str()
                             .to_string(),
                     ),
-                    channel: Some(8),
+                    channel: Some(22),
                     psm: None,
                     authenticate: Some(true),
                     authorize: Some(true),
