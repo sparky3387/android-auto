@@ -456,6 +456,25 @@ impl ChannelHandlerTrait for ControlChannelHandler {
                     m2.set_left_hand_drive_vehicle(config.unit.left_hand);
                     m2.set_sw_build(config.unit.sw_build.clone());
                     m2.set_sw_version(config.unit.sw_version.clone());
+                    // The same facts again in the form recent Android Auto
+                    // reads. Everything above is deprecated on its side, and a
+                    // head unit it cannot identify falls back to whatever the
+                    // phone itself is set to.
+                    m2.set_display_name(config.unit.name.clone());
+                    m2.set_probe_for_support(false);
+                    let mut hu = Wifi::HeadUnitInfo::new();
+                    // Field 2 is what recent Android Auto calls the make, so
+                    // the two forms say the same thing rather than guessing at
+                    // a car manufacturer the configuration does not carry.
+                    hu.set_make(config.unit.name.clone());
+                    hu.set_model(config.unit.car_model.clone());
+                    hu.set_year(config.unit.car_year.clone());
+                    hu.set_vehicle_id(config.unit.car_serial.clone());
+                    hu.set_head_unit_make(config.unit.head_manufacturer.clone());
+                    hu.set_head_unit_model(config.unit.head_model.clone());
+                    hu.set_head_unit_software_build(config.unit.sw_build.clone());
+                    hu.set_head_unit_software_version(config.unit.sw_version.clone());
+                    m2.headunit_info.0.replace(Box::new(hu));
                     {
                         let inner = self.inner.lock().unwrap();
                         for s in &inner.channels {
