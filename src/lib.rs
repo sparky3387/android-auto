@@ -674,6 +674,12 @@ pub enum AndroidAutoMessage {
     Audio(Option<u64>, Vec<u8>),
     /// A sensor event message
     Sensor(Wifi::SensorEventIndication),
+    /// Tell the phone the head unit has taken or dropped video focus, without
+    /// having been asked. The phone restarts its stream in response, which is
+    /// the only way a head unit can ask for a key frame: there is no message
+    /// for that, and a decoder that joins mid-stream has nothing to decode
+    /// until one arrives on its own.
+    VideoFocus(Wifi::VideoFocusIndication),
     /// An other message
     Other,
 }
@@ -687,6 +693,8 @@ pub enum SendableChannelType {
     AudioInput,
     /// The sensor channel
     Sensor,
+    /// The video channel
+    Video,
     /// Other channel type
     Other,
 }
@@ -721,6 +729,12 @@ impl SendableAndroidAutoMessage {
                 }
                 SendableChannelType::Input => {
                     if let ChannelHandler::Input(_) = c {
+                        chan = Some(i as u8);
+                        break;
+                    }
+                }
+                SendableChannelType::Video => {
+                    if let ChannelHandler::Video(_) = c {
                         chan = Some(i as u8);
                         break;
                     }
@@ -774,6 +788,19 @@ impl AndroidAutoMessage {
                 m.append(&mut data);
                 SendableAndroidAutoMessage {
                     channel: SendableChannelType::Input,
+                    data: m,
+                }
+            }
+            Self::VideoFocus(m) => {
+                let mut data = m.write_to_bytes().unwrap();
+                let t = Wifi::avchannel_message::Enum::VIDEO_FOCUS_INDICATION as u16;
+                let t = t.to_be_bytes();
+                let mut m = Vec::new();
+                m.push(t[0]);
+                m.push(t[1]);
+                m.append(&mut data);
+                SendableAndroidAutoMessage {
+                    channel: SendableChannelType::Video,
                     data: m,
                 }
             }
